@@ -1,113 +1,31 @@
-# Lumen Studio Native: project manifest
-# Source: de391ef2-LumenStudioNative-v2.2.0-TimeRemap-Final.zip (64 files)
-# The zip contains a single top-level folder: LumenStudioNative/
-
-project:
-  name: Lumen Studio
-  application_id: com.mich.facelessnative
-  namespace: com.mich.facelessnative
-  version_name: 2.2.0
-  version_code: 23
-  platform: Android (native, not a web wrapper)
-  abi: arm64-v8a only
-  min_sdk: 29
-  target_sdk: 35
-  compile_sdk: 35
-  purpose: >-
-    Native Android video studio for narrated, scene-based vertical videos:
-    scene and layer editing, keyframes, camera tracks, visual cues, audio
-    sync, multitrack audio, and MP4 export.
-
-build:
-  gradle_wrapper: not included (workflow uses Gradle 8.9 directly)
-  agp: 8.6.1
-  kotlin: 2.0.21
-  java: 17
-  kotlin_jvm_target: "17"
-  repositories: [google, mavenCentral, jitpack.io]
-  repositories_mode: FAIL_ON_PROJECT_REPOS
-  modules: [":app"]
-  android_properties:
-    useAndroidX: true
-    nonTransitiveRClass: true
-    code_style: official
-  packaging:
-    exclude: ["lib/x86/libonnxruntime.so"]   # sherpa-onnx statically links ORT; excluded x86 copy
-
-dependencies:
-  runtime:
-    - "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v2.0.4"   # via JitPack
-    - "org.apache.commons:commons-compress:1.27.1"
-    - "com.microsoft.onnxruntime:onnxruntime-android:1.28.0"
-  test_sources: jvm-tests (CtcAlignerTest.java, FeatureMathTest.kt, FeatureProjectTest.kt, plus stubs)
-
+name: Build Lumen Studio APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
 permissions:
-  - android.permission.INTERNET
-  - android.permission.RECORD_AUDIO
-
-activities:
-  - name: .MainActivity
-    exported: true
-    launcher: true
-
-ci:
-  file: .github/workflows/build-apk.yml
-  name: Build Lumen Studio APK
-  triggers: [workflow_dispatch, push to main or master]
-  runner: ubuntu-latest
-  steps: [checkout, setup java 17 (temurin), setup gradle 8.9, "gradle --no-daemon assembleDebug", upload artifact]
-  artifact:
-    name: lumen-studio-debug-apk
-    path: app/build/outputs/apk/debug/app-debug.apk
-  note: The workflow file sits inside LumenStudioNative/. It only runs if that folder is the repository root.
-
-features_2_2_0:
-  time_remap:
-    scope: per scene, non-destructive visual animation clock
-    curves: [linear, easeIn, easeOut, easeInOut, punchFinish, slowBuild]
-    speed_range: "0.25x to 4.0x"
-    hold_start_range: "0% to 45%"
-    hold_end_range: "0% to 45%"
-    persistence: timeRemap object in project JSON (import and export)
-    ui: scene Time Remap editor (Apply, Reset) and timeline scene labels
-    does_not_change: [scene start and end, adjacent scenes, gaps, audio clips, master narration clock, narration-anchored layers, effects and camera tracks]
-    does_change: [progress-based visual keyframes, morphs, template progress, animation-time camera tracks]
-    json_example:
-      timeRemap:
-        curve: easeInOut
-        speed: 1.35
-        holdStart: 0.05
-
-  multitrack_audio:
-    lanes: [Voice, Music, SFX, Ambient, Original]
-    operations: [import, microphone record at playhead, split, trim, delete, move, gain, mute, playback speed]
-    per_clip_processing: [fade in/out, high-pass, low-pass, compressor, echo, reverb, offline noise reduction]
-    export: mixed result encoded as AAC in MP4
-    noise_reduction_note: adaptive noise gate / downward expander, not a neural denoiser
-
-source_layout:
-  root:
-    - build.gradle.kts
-    - settings.gradle.kts
-    - gradle.properties
-    - CHANGELOG-2.2.0.md
-    - AUDIO_ENGINE_NOTES.md
-    - FRAMESTUDIO_PORT_NOTES.md
-    - .github/workflows/build-apk.yml
-  app:
-    - build.gradle.kts
-    - src/main/AndroidManifest.xml
-    - src/main/assets: [JetBrainsMono (Regular, Bold), Poppins (Medium, Bold), OFL license texts]
-    - src/main/res: [drawable/ic_folder.xml, values/styles.xml]
-    - src/main/java/com/mich/facelessnative:
-        top_level: [MainActivity.kt, EditorScreens.kt, ProjectLibrary.kt, ProjectsScreen.kt, StudioPanels.kt, SyncScreens.kt, TimelineEditorView.kt, WaveformView.kt]
-        audio: [AudioClipStore.kt, AutoSync.kt, CtcAligner.java, ForcedAligner.java, MultitrackMixer.kt, Narration.kt, NemoFeatures.java, OfflineNoiseReducer.kt, PcmSink.kt, Transcriber.kt]
-        engine: [Anchors.kt, Background.kt, DrawEngine.kt, Extras.kt, Frame.kt, Gfx.kt, Mesh.kt, Model.kt, Motion.kt, ProjectEdit.kt, Renderer.kt, ScriptGenerator.kt, ScriptMatcher.kt, Shapes.kt, SyncMath.kt, TemplateRenderer.kt, TimeRemap.kt, TimelineModel.kt, Util.kt]
-        export: [AacTrack.kt, Mp4Exporter.kt]
-  examples: [feature-test-v1.7.json, feature-test-extras.json]
-  tools: [make_feature_test.py]
-
-known_limitations:
-  - Not built or run on a device in the authoring environment (no Android SDK or Gradle there). Verify through CI.
-  - No Gradle wrapper (gradlew) is included.
-  - Offline noise reduction is an adaptive gate, not a pretrained model.
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumen-studio-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
