@@ -2172,9 +2172,9 @@ class MainActivity : Activity() {
             preview.player = null
             Thread {
                 val result = runCatching {
-                    NarrationImporter.load(applicationContext, uri) { percent ->
+                    NarrationImporter.load(applicationContext, uri, onProgress = { percent ->
                         runOnUiThread { setStatus("Decoding narration… $percent%") }
-                    }
+                    })
                 }
                 val audio = result.getOrNull() ?: previous
                 val hash = audio?.let { runCatching { computeAndCacheFingerprint(it) }.getOrNull() }

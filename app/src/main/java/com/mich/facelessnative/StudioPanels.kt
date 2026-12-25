@@ -294,7 +294,7 @@ class StudioPanels(private val activity: Activity, private val host: Host) {
             val pxPerSecond = 42f * dp
             val totalSeconds = maxOf(host.project()?.total ?: 0.0, audioClips.maxOfOrNull { it.end } ?: 0.0, 8.0)
             val contentWidth = (totalSeconds * pxPerSecond).toInt().coerceAtLeast((320*dp).toInt())
-            val scroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled=true; fillViewport=false }
+            val scroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled=true; setFillViewport(false) }
             val lanes = LinearLayout(activity).apply { orientation=LinearLayout.VERTICAL; setPadding(0,(3*dp).toInt(),0,(8*dp).toInt()) }
             tracks.forEach { trackName ->
                 val lane = LinearLayout(activity).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }

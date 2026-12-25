@@ -237,6 +237,12 @@ class Renderer(private val fonts: Fonts, private val fastPreview: Boolean = fals
             g.translate(-st.w / 2, -st.h / 2)
         }
 
+        // Time remapping changes the scene's internal animation clock only. The clip's
+        // timeline bounds, narration/audio clock, word anchors and neighbouring scenes remain fixed.
+        val rawProgress = clamp(local / progressDenom)
+        val remappedProgress = TimeRemapMath.map(rawProgress, scene.timeRemap)
+        val remappedLocal = if (scene.timeRemap == null) local else remappedProgress * progressDenom
+
         // Scene camera (v1.7): focal point, zoom, roll and shake, keyed to narration anchors or seconds.
         scene.camera?.let { track ->
             val cam = track.sample(timeCtx, local, rawProgress)
@@ -248,11 +254,6 @@ class Renderer(private val fonts: Fonts, private val fastPreview: Boolean = fals
             g.translate(-cam.x * st.w, -cam.y * st.h)
         }
 
-        // Time remapping changes the scene's internal animation clock only. The clip's
-        // timeline bounds, narration/audio clock, word anchors and neighbouring scenes remain fixed.
-        val rawProgress = clamp(local / progressDenom)
-        val remappedProgress = TimeRemapMath.map(rawProgress, scene.timeRemap)
-        val remappedLocal = if (scene.timeRemap == null) local else remappedProgress * progressDenom
         if (scene.kind == "draw")
             drawLayers(g, scene.layers, DrawEnv(st.w, st.h, min(st.w, st.h), remappedLocal, remappedProgress, scene.seed, project.theme, timeCtx, local), scene.layerById)
         else
