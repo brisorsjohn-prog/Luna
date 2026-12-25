@@ -7,7 +7,7 @@ android {
     namespace = "com.mich.facelessnative"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.mich.facelessnative"
+        applicationId = "com.lumenstudio.app"
         minSdk = 29
         targetSdk = 35
         ndk { abiFilters += "arm64-v8a" }
