@@ -1,0 +1,175 @@
+{
+ "name": "Feature test",
+ "aspectRatio": "9:16",
+ "titleLine1": "Feature",
+ "titleLine2": "Test",
+ "themeId": "obsidian-gold",
+ "scenes": [
+  {
+   "name": "Shapes",
+   "narration": "Watch a heart appear, then a hexagon, and finally a burst.",
+   "durationSec": 5,
+   "transition": "rise",
+   "draw": [
+    {
+     "type": "heart",
+     "timing": {
+      "enter": "elastic",
+      "motion": "breathe",
+      "at": "heart"
+     },
+     "x": 0.25,
+     "y": 0.3,
+     "r": 0.13,
+     "fill": "#ff5d73"
+    },
+    {
+     "type": "ngon",
+     "timing": {
+      "enter": "spin",
+      "motion": "rotate",
+      "at": "hexagon"
+     },
+     "x": 0.72,
+     "y": 0.3,
+     "r": 0.13,
+     "sides": 6,
+     "stroke": "#7fb2ff"
+    },
+    {
+     "type": "burst",
+     "timing": {
+      "enter": "bounce",
+      "motion": "",
+      "at": "burst"
+     },
+     "x": 0.5,
+     "y": 0.72,
+     "r": 0.17,
+     "fill": "#f6c453"
+    }
+   ],
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "zoom": 1
+     },
+     {
+      "at": "burst",
+      "y": 0.65,
+      "zoom": 1.35
+     }
+    ]
+   }
+  },
+  {
+   "name": "Motion",
+   "narration": "This ring draws itself while the spiral grows and a wave flows.",
+   "durationSec": 5,
+   "transition": "push",
+   "draw": [
+    {
+     "type": "ring",
+     "timing": {
+      "enter": "draw",
+      "motion": "",
+      "at": "ring"
+     },
+     "x": 0.28,
+     "y": 0.28,
+     "r": 0.14,
+     "stroke": "#c8f26b",
+     "glow": 1
+    },
+    {
+     "type": "spiral",
+     "timing": {
+      "enter": "draw",
+      "motion": "",
+      "at": "spiral"
+     },
+     "x": 0.72,
+     "y": 0.28,
+     "r": 0.14,
+     "stroke": "#98d9ff"
+    },
+    {
+     "type": "wave",
+     "timing": {
+      "enter": "draw",
+      "motion": "float",
+      "at": "wave"
+     },
+     "x": 0.5,
+     "y": 0.62,
+     "r": 0.35,
+     "stroke": "#ffb35c"
+    },
+    {
+     "type": "text",
+     "timing": {
+      "enter": "slideUp",
+      "motion": "",
+      "at": "flows"
+     },
+     "x": 0.5,
+     "y": 0.85,
+     "text": "IN SYNC",
+     "size": 0.08
+    }
+   ],
+   "camera": {
+    "keys": [
+     {
+      "t": 0,
+      "x": 0.3,
+      "y": 0.35,
+      "zoom": 1.5
+     },
+     {
+      "at": "wave",
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "Impact",
+   "narration": "Then everything shakes. Boom!",
+   "durationSec": 3,
+   "transition": "spin",
+   "draw": [
+    {
+     "type": "text",
+     "timing": {
+      "enter": "zoom",
+      "motion": "shake",
+      "at": "Boom"
+     },
+     "x": 0.5,
+     "y": 0.5,
+     "text": "BOOM!",
+     "size": 0.18,
+     "color": "#ff7d6b"
+    }
+   ],
+   "camera": {
+    "shake": 0.6,
+    "keys": [
+     {
+      "t": 0,
+      "zoom": 1
+     },
+     {
+      "at": "Boom",
+      "zoom": 1.2,
+      "ease": "backOut"
+     }
+    ]
+   }
+  }
+ ]
+}
