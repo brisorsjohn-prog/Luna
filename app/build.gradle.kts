@@ -25,6 +25,12 @@ android {
             // so onnxruntime-android 1.28.0 supplies the matching libonnxruntime.so for OrtGetApiBase.
             // Exclude x86 copy only because mergeDebugNativeLibs runs before ABI filtering.
             excludes += setOf("lib/x86/libonnxruntime.so")
+            // sherpa-onnx and onnxruntime-android both ship libonnxruntime.so; keep one copy.
+            pickFirsts += setOf(
+                "lib/arm64-v8a/libonnxruntime.so",
+                "lib/armeabi-v7a/libonnxruntime.so",
+                "lib/x86_64/libonnxruntime.so",
+            )
         }
     }
 }
