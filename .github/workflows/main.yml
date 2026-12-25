@@ -1,0 +1,134 @@
+  name: Lumen Studio
+  package: com.mich.facelessnative
+  platform: Android (native Kotlin + Java)
+  version_name: "2.2.0"
+  version_code: 23
+  abi: arm64-v8a
+  min_sdk: 29
+  target_sdk: 35
+  compile_sdk: 35
+  jvm_target: "17"
+
+  build:
+  gradle_plugins:
+    android_application: "8.6.1"
+    kotlin_android: "2.0.21"
+  dependencies:
+    - "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v2.0.4 (JitPack)"
+    - "org.apache.commons:commons-compress:1.27.1"
+    - "com.microsoft.onnxruntime:onnxruntime-android:1.28.0"
+  repositories: [google, mavenCentral, jitpack]
+  packaging_note: "lib/x86/libonnxruntime.so excluded; sherpa-onnx statically links ORT for arm64-v8a"
+  ci:
+    file: .github/workflows/build-apk.yml
+    name: Build Lumen Studio APK
+    triggers: [workflow_dispatch, push to main/master]
+    runner: ubuntu-latest
+    java: temurin 17
+    gradle: "8.9"
+    command: "gradle --no-daemon assembleDebug"
+    artifact: lumen-studio-debug-apk (app/build/outputs/apk/debug/app-debug.apk)
+
+  permissions:
+  - INTERNET
+  - RECORD_AUDIO
+
+  entry_point:
+  activity: .MainActivity
+  launcher: true
+
+  modules:
+  app/src/main/java/com/mich/facelessnative:
+    MainActivity.kt: "Main UI and app wiring (largest file, ~110 KB)"
+    EditorScreens.kt: "Editor screens"
+    StudioPanels.kt: "Studio side panels"
+    SyncScreens.kt: "Audio/script sync screens"
+    ProjectsScreen.kt: "Project list screen"
+    ProjectLibrary.kt: "Project storage"
+    TimelineEditorView.kt: "Timeline editor view"
+    WaveformView.kt: "Waveform rendering"
+  engine:
+    TimeRemap.kt: "Scene time remap curves (new in 2.2.0)"
+    TimelineModel.kt: "Timeline data model"
+    ProjectEdit.kt: "Project edit operations"
+    Model.kt: "Project data model"
+    DrawEngine.kt: "Drawing engine"
+    Renderer.kt: "Frame renderer"
+    Motion.kt: "Motion/keyframe logic"
+    Gfx.kt: "Graphics primitives"
+    Mesh.kt: "Mesh geometry"
+    Shapes.kt: "Shape definitions"
+    Anchors.kt: "Narration-anchored timing"
+    Background.kt: "Background rendering"
+    TemplateRenderer.kt: "Template rendering"
+    ScriptGenerator.kt: "Script generation"
+    ScriptMatcher.kt: "Script-to-audio matching"
+    SyncMath.kt: "Sync math"
+    Frame.kt, Util.kt, Extras.kt: "Helpers"
+  audio:
+    MultitrackMixer.kt: "Multitrack audio mixdown"
+    Narration.kt: "Narration handling"
+    Transcriber.kt: "Speech transcription (sherpa-onnx)"
+    AutoSync.kt: "Automatic audio-to-script sync"
+    AudioClipStore.kt: "Audio clip storage"
+    PcmSink.kt: "PCM output sink"
+    OfflineNoiseReducer.kt: "Adaptive noise gate / downward expander (not a neural denoiser)"
+    ForcedAligner.java: "Forced alignment"
+    CtcAligner.java: "CTC alignment"
+    NemoFeatures.java: "NeMo feature extraction"
+  export:
+    Mp4Exporter.kt: "MP4 export via MediaCodec"
+    AacTrack.kt: "AAC audio track"
+  assets:
+    fonts: [Poppins-Medium, Poppins-Bold, JetBrainsMono-Regular, JetBrainsMono-Bold] # OFL licensed, license texts included
+
+  tests:
+  location: jvm-tests/
+  harness: "Custom check() harness with main() entry points (no JUnit @Test annotations)"
+  files:
+    - FeatureProjectTest.kt
+    - FeatureMathTest.kt
+    - CtcAlignerTest.java
+  stubs: [android/graphics/Graphics.kt, org/json/Json.kt]
+  tooling:
+    - tools/make_feature_test.py
+  fixtures:
+    - examples/feature-test-v1.7.json
+    - examples/feature-test-extras.json
+
+  time_remap:
+  status: new in 2.2.0
+  json_example:
+    curve: easeInOut
+    speed: 1.35
+    holdStart: 0.05
+    holdEnd: 0.12
+  curves: [linear, easeIn, easeOut, easeInOut, punchFinish, slowBuild]
+  speed_range: [0.25, 4.0]
+  hold_range_each_end: [0.0, 0.45]
+  guarantees:
+    - Scene start/end and duration unchanged
+    - Adjacent scenes and blank gaps unchanged
+    - Audio clips and narration clock unchanged
+    - Narration-anchored layer timings, effects and camera tracks locked to audio clock
+    - Progress-based keyframes, morphs, template progress and animation-time camera follow remapped clock
+    - Projects without timeRemap keep previous rendering clock
+  ui: "Scene Time Remap editor with Apply and Reset; remap shown in timeline scene labels"
+  persistence: "JSON import/export of timeRemap"
+  not_ported_from_framestudio:
+    - React/Vite UI and browser canvas/WebAudio code
+    - Story dashboard and script-to-scene workspaces
+    - Duplicate drawing, camera, effects and keyframe systems
+    - FrameStudio project schema and export muxing
+
+  known_limitations:
+  - "No Android SDK/Gradle was available when packaged; device build and runtime tests were not run. Verify via the GitHub Actions workflow."
+  - "Offline noise reduction is a gate/expander, not a pretrained neural model (RNNoise/DeepFilterNet)."
+  - "Only arm64-v8a is built."
+  - "Time remap is applied to the visual clock only; it does not retime audio."
+  
+   docs:
+  - CHANGELOG-2.2.0.md
+  - FRAMESTUDIO_PORT_NOTES.md
+  - AUDIO_ENGINE_NOTES.md
+  
